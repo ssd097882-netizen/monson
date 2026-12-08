@@ -4,63 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secure E-Voting MVP</title>
-<link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
   :root {
     --bg: #f1f5f9;
     --card: #ffffff;
     --text: #1e293b;
-    --muted: #64748b;
     --border: #e2e8f0;
     --primary: #2563eb;
     --bar-bg: #e2e8f0;
   }
-
   * { box-sizing: border-box; }
-
   body {
-    font-family: 'Prompt', system-ui, sans-serif;
+    font-family: system-ui, -apple-system, sans-serif;
     max-width: 920px;
     margin: 28px auto;
     padding: 0 16px 80px;
     background-color: var(--bg);
     color: var(--text);
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.25s, color 0.25s;
   }
-
-  h1 {
-    font-size: 1.55rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-  }
-
-  h2 {
-    font-size: 1.15rem;
-    font-weight: 600;
-    margin: 0 0 14px 0;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-  }
-
-  @media(max-width: 700px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-
+  h1 { font-size: 1.5rem; margin-bottom: 20px; }
+  h2 { font-size: 1.15rem; margin: 0 0 14px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media(max-width: 700px) { .grid { grid-template-columns: 1fr; } }
   .card {
     background-color: var(--card);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 20px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-    transition: background-color 0.25s ease, border-color 0.25s ease;
   }
-
   input:not([type="color"]), button {
     font-family: inherit;
     font-size: 15px;
@@ -68,56 +41,36 @@
     margin: 4px 0;
     border-radius: 10px;
   }
-
   input:not([type="color"]) {
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--text);
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
   }
-
-  input:not([type="color"]):focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
-  }
-
   button {
     cursor: pointer;
     border: 1px solid transparent;
     background: var(--primary);
     color: #fff;
     font-weight: 500;
-    transition: transform 0.1s, filter 0.2s;
   }
-
-  button:hover {
-    filter: brightness(0.92);
-  }
-
-  button:active {
-    transform: scale(0.98);
-  }
-
+  button:hover { filter: brightness(0.92); }
   .cand {
     display: block;
     width: 100%;
     text-align: left;
     margin: 8px 0;
     padding: 12px 16px;
-    background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    background: var(--bg);
     color: var(--text);
-    border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+    border: 1px solid var(--border);
     font-weight: 500;
   }
-
   .cand:hover {
     background: var(--primary);
     color: #fff;
-    border-color: var(--primary);
     filter: none;
   }
-
   .bar {
     background: var(--bar-bg);
     border-radius: 999px;
@@ -125,28 +78,23 @@
     margin: 4px 0 14px;
     overflow: hidden;
   }
-
   .bar > div {
     background: var(--primary);
     height: 100%;
     border-radius: 999px;
-    transition: width 0.4s ease, background-color 0.25s ease;
+    transition: width 0.4s ease;
     min-width: 4px;
   }
-
   .ok { color: #059669; }
   .bad { color: #dc2626; }
   .hidden { display: none !important; }
-
   .warn {
     background: #fef2f2;
     border: 1px solid #fecaca;
     color: #b91c1c;
     padding: 10px 14px;
     border-radius: 10px;
-    font-size: 0.9rem;
   }
-
   pre {
     background: #1e293b;
     color: #f8fafc;
@@ -154,10 +102,9 @@
     border-radius: 10px;
     overflow: auto;
     font-size: 12px;
-    line-height: 1.5;
   }
 
-  /* ปุ่มและแผงควบคุมเปลี่ยนสี */
+  /* กล่องเปลี่ยนสี */
   .theme-toggle {
     position: fixed;
     bottom: 20px;
@@ -166,11 +113,7 @@
     padding: 10px 18px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
     z-index: 999;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
-
   .theme-box {
     position: fixed;
     bottom: 72px;
@@ -184,59 +127,30 @@
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
     z-index: 999;
   }
-
   .theme-box-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: 600;
-    font-size: 0.95rem;
     margin-bottom: 12px;
   }
-
-  .presets {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
-
+  .presets { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .preset-btn {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    margin: 0;
-    border-radius: 50%;
-    border: 2px solid #fff;
+    width: 28px; height: 28px; padding: 0; margin: 0;
+    border-radius: 50%; border: 2px solid #fff;
     box-shadow: 0 0 0 1px #cbd5e1;
   }
-
   .color-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    font-size: 0.85rem;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; font-size: 0.85rem;
   }
-
   input[type="color"] {
-    width: 42px;
-    height: 28px;
-    padding: 0;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    cursor: pointer;
-    background: none;
+    width: 42px; height: 28px; padding: 0;
+    border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;
   }
-
   .btn-reset {
-    width: 100%;
-    background: #f1f5f9;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-    font-size: 0.82rem;
-    padding: 7px;
-    margin-top: 4px;
+    width: 100%; background: #f1f5f9; color: #334155;
+    border: 1px solid #cbd5e1; font-size: 0.82rem; padding: 7px; margin-top: 4px;
   }
 </style>
 </head>
@@ -249,11 +163,11 @@
   <div class="card">
     <h2>ลงคะแนน</h2>
     <div id="s1">
-      <input id="sid" placeholder="รหัสนักศึกษา เช่น S001" onkeydown="if(event.key==='Enter')reqOtp()">
-      <button onclick="reqOtp()">ขอ OTP</button>
+      <input id="sid" placeholder="รหัสนักศึกษา เช่น S001">
+      <button id="btnReqOtp">ขอ OTP</button>
       <div id="otpbox" class="hidden" style="margin-top:8px">
-        <input id="otp" placeholder="OTP 6 หลัก" maxlength="6" onkeydown="if(event.key==='Enter')verifyOtp()">
-        <button onclick="verifyOtp()">ยืนยัน</button>
+        <input id="otp" placeholder="OTP 6 หลัก" maxlength="6">
+        <button id="btnVerifyOtp">ยืนยัน</button>
       </div>
     </div>
     <div id="s2" class="hidden">
@@ -278,93 +192,124 @@
 
 <div class="card" style="margin-top:18px">
   <h2>ตรวจสอบความโปร่งใส (Audit)</h2>
-  <button onclick="audit()">ตรวจสอบความถูกต้อง (Verify Integrity)</button>
+  <button id="btnAudit">ตรวจสอบความถูกต้อง (Verify Integrity)</button>
   <div id="audit" style="margin-top:10px"></div>
 </div>
 
 <!-- ปุ่มและกล่องปรับแต่งสี -->
-<button class="theme-toggle" onclick="toggleThemeBox()">🎨 เปลี่ยนสีเว็บ</button>
+<button id="btnThemeToggle" class="theme-toggle">🎨 เปลี่ยนสีเว็บ</button>
 
 <div id="themeBox" class="theme-box hidden">
   <div class="theme-box-header">
     <span>🎨 ปรับแต่งสีตามใจชอบ</span>
-    <span style="cursor:pointer;color:#64748b" onclick="toggleThemeBox()">✕</span>
+    <span id="btnThemeClose" style="cursor:pointer;color:#64748b">✕</span>
   </div>
 
   <div style="font-size:0.8rem;color:#64748b;margin-bottom:6px">โทนสีสำเร็จรูป:</div>
   <div class="presets">
-    <button class="preset-btn" style="background:#2563eb" title="น้ำเงินมาตรฐาน" onclick="setTheme('#f1f5f9','#ffffff','#2563eb')"></button>
-    <button class="preset-btn" style="background:#059669" title="เขียวมรกต" onclick="setTheme('#ecfdf5','#ffffff','#059669')"></button>
-    <button class="preset-btn" style="background:#7c3aed" title="ม่วงพาสเทล" onclick="setTheme('#f5f3ff','#ffffff','#7c3aed')"></button>
-    <button class="preset-btn" style="background:#e11d48" title="แดงกุหลาบ" onclick="setTheme('#fff1f2','#ffffff','#e11d48')"></button>
-    <button class="preset-btn" style="background:#ea580c" title="ส้มอบอุ่น" onclick="setTheme('#fff7ed','#ffffff','#ea580c')"></button>
-    <button class="preset-btn" style="background:#0284c7" title="ฟ้าทะเล" onclick="setTheme('#f0f9ff','#ffffff','#0284c7')"></button>
-    <button class="preset-btn" style="background:#1e293b" title="โหมดมืด (Dark Mode)" onclick="setTheme('#0f172a','#1e293b','#38bdf8')"></button>
+    <button class="preset-btn" style="background:#2563eb" data-bg="#f1f5f9" data-card="#ffffff" data-pri="#2563eb" title="น้ำเงิน"></button>
+    <button class="preset-btn" style="background:#059669" data-bg="#ecfdf5" data-card="#ffffff" data-pri="#059669" title="เขียว"></button>
+    <button class="preset-btn" style="background:#7c3aed" data-bg="#f5f3ff" data-card="#ffffff" data-pri="#7c3aed" title="ม่วง"></button>
+    <button class="preset-btn" style="background:#e11d48" data-bg="#fff1f2" data-card="#ffffff" data-pri="#e11d48" title="แดง"></button>
+    <button class="preset-btn" style="background:#ea580c" data-bg="#fff7ed" data-card="#ffffff" data-pri="#ea580c" title="ส้ม"></button>
+    <button class="preset-btn" style="background:#1e293b" data-bg="#0f172a" data-card="#1e293b" data-pri="#38bdf8" title="โหมดมืด"></button>
   </div>
 
   <div class="color-row">
     <label for="cBg">สีพื้นหลังเว็บ</label>
-    <input type="color" id="cBg" value="#f1f5f9" oninput="updateCustomColor()">
+    <input type="color" id="cBg" value="#f1f5f9">
   </div>
   <div class="color-row">
     <label for="cCard">สีพื้นหลังการ์ด</label>
-    <input type="color" id="cCard" value="#ffffff" oninput="updateCustomColor()">
+    <input type="color" id="cCard" value="#ffffff">
   </div>
   <div class="color-row">
     <label for="cPrimary">สีหลัก (ปุ่ม / กราฟ)</label>
-    <input type="color" id="cPrimary" value="#2563eb" oninput="updateCustomColor()">
+    <input type="color" id="cPrimary" value="#2563eb">
   </div>
 
-  <button class="btn-reset" onclick="resetTheme()">↺ รีเซ็ตเป็นค่าเริ่มต้น</button>
+  <button id="btnThemeReset" class="btn-reset">↺ รีเซ็ตเป็นค่าเริ่มต้น</button>
 </div>
 
 <script>
-let token=null;
-const $=id=>document.getElementById(id);
-const msg=t=>$('msg').textContent=t||'';
+document.addEventListener('DOMContentLoaded', () => {
+  let token = null;
+  const $ = id => document.getElementById(id);
+  const msg = t => $('msg').textContent = t || '';
 
-/* --- ระบบเปลี่ยนสี --- */
-function toggleThemeBox(){
-  $('themeBox').classList.toggle('hidden');
-}
+  /* --- ระบบเปลี่ยนสี --- */
+  function isDarkColor(hex) {
+    const c = hex.replace('#', '');
+    const r = parseInt(c.substr(0, 2), 16);
+    const g = parseInt(c.substr(2, 2), 16);
+    const b = parseInt(c.substr(4, 2), 16);
+    return ((r * 299 + g * 587 + b * 114) / 1000) < 128;
+  }
 
-// คำนวณความสว่างของสีเพื่อปรับสีตัวอักษรให้อ่านง่ายอัตโนมัติ (ขาวหรือดำ)
-function isDarkColor(hex){
-  const c = hex.replace('#','');
-  const r = parseInt(c.substr(0,2),16);
-  const g = parseInt(c.substr(2,2),16);
-  const b = parseInt(c.substr(4,2),16);
-  const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-  return brightness < 128;
-}
+  function setTheme(bg, card, primary) {
+    const root = document.documentElement.style;
+    const dark = isDarkColor(card);
+    root.setProperty('--bg', bg);
+    root.setProperty('--card', card);
+    root.setProperty('--primary', primary);
+    root.setProperty('--text', dark ? '#f8fafc' : '#1e293b');
+    root.setProperty('--border', dark ? '#334155' : '#e2e8f0');
+    root.setProperty('--bar-bg', dark ? '#334155' : '#e2e8f0');
 
-function setTheme(bg, card, primary){
-  const root = document.documentElement.style;
-  const dark = isDarkColor(card);
+    $('cBg').value = bg;
+    $('cCard').value = card;
+    $('cPrimary').value = primary;
+    localStorage.setItem('evoting_custom_theme', JSON.stringify({ bg, card, primary }));
+  }
 
-  root.setProperty('--bg', bg);
-  root.setProperty('--card', card);
-  root.setProperty('--primary', primary);
-  root.setProperty('--text', dark ? '#f8fafc' : '#1e293b');
-  root.setProperty('--border', dark ? '#334155' : '#e2e8f0');
-  root.setProperty('--bar-bg', dark ? '#334155' : '#e2e8f0');
+  $('btnThemeToggle').addEventListener('click', () => $('themeBox').classList.toggle('hidden'));
+  $('btnThemeClose').addEventListener('click', () => $('themeBox').classList.add('hidden'));
+  $('cBg').addEventListener('input', () => setTheme($('cBg').value, $('cCard').value, $('cPrimary').value));
+  $('cCard').addEventListener('input', () => setTheme($('cBg').value, $('cCard').value, $('cPrimary').value));
+  $('cPrimary').addEventListener('input', () => setTheme($('cBg').value, $('cCard').value, $('cPrimary').value));
+  $('btnThemeReset').addEventListener('click', () => {
+    localStorage.removeItem('evoting_custom_theme');
+    setTheme('#f1f5f9', '#ffffff', '#2563eb');
+  });
 
-  $('cBg').value = bg;
-  $('cCard').value = card;
-  $('cPrimary').value = primary;
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setTheme(btn.dataset.bg, btn.dataset.card, btn.dataset.pri);
+    });
+  });
 
-  localStorage.setItem('evoting_custom_theme', JSON.stringify({bg, card, primary}));
-}
-
-function updateCustomColor(){
-  setTheme($('cBg').value, $('cCard').value, $('cPrimary').value);
-}
-
-function resetTheme(){
-  localStorage.removeItem('evoting_custom_theme');
-  setTheme('#f1f5f9', '#ffffff', '#2563eb');
-}
-
-(function initTheme(){
-  try{
+  try {
     const saved = JSON.parse(localStorage.getItem('evoting_custom_theme'));
+    if (saved && saved.bg && saved.card && saved.primary) {
+      setTheme(saved.bg, saved.card, saved.primary);
+    }
+  } catch (e) {}
+
+  /* --- ระบบเลือกตั้ง --- */
+  async function api(url, body, auth) {
+    const r = await fetch(url, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(auth ? { Authorization: 'Bearer ' + auth } : {})
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'error');
+    return d;
+  }
+
+  async function reqOtp() {
+    msg();
+    try {
+      const d = await api('/api/auth/request-otp', { student_id: $('sid').value.trim() });
+      $('otpbox').classList.remove('hidden');
+      if (d.demo_otp) $('otp').value = d.demo_otp;
+      msg('');
+    } catch (e) { msg(e.message); }
+  }
+
+  async function verifyOtp() {
+    msg();
+    try {
