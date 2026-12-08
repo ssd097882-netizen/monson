@@ -4,98 +4,384 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin - Secure E-Voting</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#222}
-  .card{border:1px solid #ddd;border-radius:10px;padding:16px;margin-bottom:16px}
-  input,button{font-size:16px;padding:8px 12px;margin:4px 0}
-  button{cursor:pointer;border-radius:6px;border:1px solid #888;background:#f4f4f4}
-  .row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:6px 0}
-  .ok{color:#0a7a2f}.bad{color:#c00}.hidden{display:none}
-  .badge{display:inline-block;padding:2px 10px;border-radius:12px;background:#eef;font-size:14px}
-  pre{background:#f6f6f6;padding:8px;overflow:auto;font-size:12px}
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #10b981;
+    --success-hover: #059669;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --warning: #f59e0b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 16px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Login Box */
+  .login-box {
+    max-width: 420px;
+    margin: 60px auto;
+    text-align: center;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  input {
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover:not(:disabled) { background: var(--success-hover); }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-outline:hover:not(:disabled) { background: #f8fafc; color: var(--text); }
+
+  .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .badge-setup { background: #fef3c7; color: #b45309; }
+  .badge-open { background: #d1fae5; color: #047857; }
+  .badge-closed { background: #fee2e2; color: #b91c1c; }
+
+  /* Candidate List */
+  .cand-list {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: transform 0.15s;
+  }
+
+  .row:hover {
+    border-color: #cbd5e1;
+  }
+
+  .cand-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+  }
+
+  .cand-num {
+    background: var(--primary);
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px dashed var(--border);
+  }
+
+  /* Alert Message */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .alert-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .alert-success { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+
+  .hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 12px 0 0 0;
+  }
+
+  .control-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  pre {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 16px;
+    border-radius: 12px;
+    overflow: auto;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .ok { color: var(--success); }
+  .bad { color: var(--danger); }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
-<h1>🛠️ หน้าแอดมิน</h1>
 
-<div id="login" class="card">
-  <h2>เข้าสู่ระบบแอดมิน</h2>
-  <input id="pw" type="password" placeholder="รหัสผ่านแอดมิน" onkeydown="if(event.key==='Enter')login()">
-  <button onclick="login()">เข้าสู่ระบบ</button>
-</div>
+<div class="container">
+  <header>
+    <h1>🛡️ Secure E-Voting <span style="font-weight:400;color:var(--muted);font-size:1.1rem">| Admin</span></h1>
+    <button id="btnLogout" class="btn-outline btn-sm hidden" onclick="logout()">ออกจากระบบ</button>
+  </header>
 
-<div id="panel" class="hidden">
-  <div class="card">
-    <h2>สถานะการเลือกตั้ง: <span id="status" class="badge"></span></h2>
-    <button id="btnOpen" onclick="setStatus('open')">▶ เปิดการเลือกตั้ง</button>
-    <button id="btnClose" onclick="setStatus('closed')">■ ปิดการเลือกตั้ง</button>
-    <p><small>เมื่อเปิดแล้ว จะเพิ่ม/ลบ/แก้ผู้สมัครไม่ได้ และย้อนกลับไม่ได้ ปิดแล้วเปิดใหม่ไม่ได้</small></p>
-  </div>
+  <div id="msg" class="alert hidden"></div>
 
-  <div class="card">
-    <h2>ลงทะเบียนผู้สมัคร</h2>
-    <div id="addbox">
-      <input id="cname" placeholder="ชื่อผู้สมัคร / ทีม" maxlength="100" style="width:70%" onkeydown="if(event.key==='Enter')addCand()">
-      <button onclick="addCand()">เพิ่ม</button>
+  <!-- หน้าเข้าสู่ระบบ -->
+  <div id="login" class="card login-box">
+    <h2 style="justify-content:center;font-size:1.3rem;">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
+    <p class="hint" style="margin-top:0;margin-bottom:16px;">กรุณากรอกรหัสผ่านเพื่อจัดการการเลือกตั้ง</p>
+    <div class="input-group">
+      <input id="pw" type="password" placeholder="รหัสผ่านแอดมิน..." onkeydown="if(event.key==='Enter')login()">
+      <button class="btn-primary" onclick="login()">เข้าสู่ระบบ</button>
     </div>
-    <div id="cands"></div>
   </div>
 
-  <div class="card">
-    <h2>ตรวจสอบความถูกต้อง</h2>
-    <button onclick="audit()">Verify Integrity</button>
-    <div id="audit"></div>
+  <!-- หน้าจัดการหลัก -->
+  <div id="panel" class="hidden">
+    
+    <!-- การ์ดควบคุมสถานะ -->
+    <div class="card">
+      <h2>
+        <span>สถานะการเลือกตั้ง</span>
+        <span id="status" class="badge"></span>
+      </h2>
+      <div class="control-buttons">
+        <button id="btnOpen" class="btn-success" onclick="setStatus('open')">▶ เปิดรับลงคะแนน</button>
+        <button id="btnClose" class="btn-danger" onclick="setStatus('closed')">■ ปิดการเลือกตั้ง</button>
+      </div>
+      <p class="hint">⚠️ <strong>หมายเหตุ:</strong> เมื่อเปิดรับลงคะแนนแล้ว จะไม่สามารถเพิ่มหรือลบรายชื่อผู้สมัครได้อีก และเมื่อปิดแล้วจะไม่สามารถเปิดใหม่ได้</p>
+    </div>
+
+    <!-- การ์ดจัดการผู้สมัคร -->
+    <div class="card">
+      <h2>
+        <span>รายชื่อผู้สมัคร / ทีม</span>
+        <button id="btnClearAll" class="btn-outline btn-sm hidden" onclick="clearAllCands()">🗑️ ลบทั้งหมด</button>
+      </h2>
+      
+      <div id="addbox" class="input-group">
+        <input id="cname" placeholder="พิมพ์ชื่อผู้สมัคร หรือ ชื่อพรรค/ทีม..." maxlength="100" onkeydown="if(event.key==='Enter')addCand()">
+        <button class="btn-primary" onclick="addCand()">+ เพิ่มผู้สมัคร</button>
+      </div>
+
+      <div id="cands" class="cand-list"></div>
+    </div>
+
+    <!-- การ์ดตรวจสอบความถูกต้อง -->
+    <div class="card">
+      <h2>ตรวจสอบความถูกต้องของข้อมูล (Audit)</h2>
+      <button class="btn-primary" onclick="audit()">🔍 ตรวจสอบความสมบูรณ์ (Verify Integrity)</button>
+      <div id="audit" style="margin-top:16px;"></div>
+    </div>
+
   </div>
 </div>
-
-<p id="msg" class="bad"></p>
 
 <script>
-let adminToken=sessionStorage.getItem('adminToken');
-const $=id=>document.getElementById(id);
-const msg=t=>$('msg').textContent=t||'';
-async function api(url,method='GET',body){
-  const r=await fetch(url,{method,headers:{'Content-Type':'application/json',...(adminToken?{'X-Admin-Token':adminToken}:{})},body:body?JSON.stringify(body):undefined});
-  const d=await r.json();
-  if(r.status===401&&adminToken){logout();}
-  if(!r.ok) throw new Error(d.error||'error'); return d;
+let adminToken = sessionStorage.getItem('adminToken');
+let currentCandidates = [];
+const $ = id => document.getElementById(id);
+
+function showMsg(text, isError = true) {
+  const el = $('msg');
+  if (!text) {
+    el.classList.add('hidden');
+    return;
+  }
+  el.textContent = text;
+  el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success');
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 5000);
 }
-function logout(){adminToken=null;sessionStorage.removeItem('adminToken');$('panel').classList.add('hidden');$('login').classList.remove('hidden');}
-async function login(){msg();
-  try{const d=await api('/api/admin/login','POST',{password:$('pw').value});
-    adminToken=d.token;sessionStorage.setItem('adminToken',adminToken);$('pw').value='';show();}catch(e){msg(e.message)}}
-async function show(){
-  $('login').classList.add('hidden');$('panel').classList.remove('hidden');
-  const {status}=await api('/api/status');
-  const names={setup:'เตรียมการ (setup)',open:'เปิดลงคะแนน (open)',closed:'ปิดแล้ว (closed)'};
-  $('status').textContent=names[status];
-  $('btnOpen').disabled=status!=='setup';$('btnClose').disabled=status!=='open';
-  $('addbox').classList.toggle('hidden',status!=='setup');
-  const cs=await api('/api/candidates');const box=$('cands');box.innerHTML='';
-  if(!cs.length){box.textContent='ยังไม่มีผู้สมัคร';}
-  cs.forEach(c=>{const row=document.createElement('div');row.className='row';
-    const t=document.createElement('span');t.textContent=c.number+'. '+c.name;row.appendChild(t);
-    if(status==='setup'){const b=document.createElement('button');b.textContent='ลบ';b.onclick=()=>delCand(c.id);row.appendChild(b);}
-    box.appendChild(row);});
+
+async function api(url, method = 'GET', body) {
+  const r = await fetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(adminToken ? { 'X-Admin-Token': adminToken } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  if (r.status === 401 && adminToken) {
+    logout();
+    throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+  }
+
+  // รองรับกรณีที่ DELETE สำเร็จแล้วเซิร์ฟเวอร์ส่ง 204 No Content กลับมา
+  const text = await r.text();
+  const d = text ? JSON.parse(text) : {};
+
+  if (!r.ok) {
+    throw new Error(d.error || d.message || `เกิดข้อผิดพลาด (${r.status})`);
+  }
+  return d;
 }
-async function addCand(){msg();
-  try{await api('/api/admin/candidates','POST',{name:$('cname').value});$('cname').value='';show();}catch(e){msg(e.message)}}
-async function delCand(id){msg();
-  try{await api('/api/admin/candidates/'+id,'DELETE');show();}catch(e){msg(e.message)}}
-async function setStatus(s){msg();
-  if(!confirm(s==='open'?'เปิดการเลือกตั้ง? หลังจากนี้แก้ผู้สมัครไม่ได้':'ปิดการเลือกตั้ง? หลังจากนี้ไม่มีใครโหวตได้อีก'))return;
-  try{await api('/api/admin/status','POST',{status:s});show();}catch(e){msg(e.message)}}
-async function audit(){
-  const d=await api('/api/audit/verify');const el=$('audit');el.innerHTML='';
-  const h=document.createElement('h3');h.className=d.ok?'ok':'bad';
-  h.textContent=d.ok?'✔ ข้อมูลสมบูรณ์':'✘ ตรวจพบความผิดปกติ!';el.appendChild(h);
-  const p=document.createElement('pre');
-  p.textContent='Hash chain: '+(d.chain.ok?'ปกติ':'ผิดปกติ')+' ('+d.chain.total+' แถว)\nรายชื่อผู้สมัคร: '+(d.candidates.ok?'ปกติ':'ผิดปกติ')+
-   '\nReconciliation: has_voted='+d.reconciliation.voted+' | votes='+d.reconciliation.vote_rows+' -> '+(d.reconciliation.ok?'ตรงกัน':'ไม่ตรงกัน')+
-   (d.chain.errors.length?'\n'+d.chain.errors.map(x=>'- vote #'+x.vote_id+': '+x.problem).join('\n'):'');
-  el.appendChild(p);
+
+function logout() {
+  adminToken = null;
+  sessionStorage.removeItem('adminToken');
+  $('panel').classList.add('hidden');
+  $('btnLogout').classList.add('hidden');
+  $('login').classList.remove('hidden');
 }
-if(adminToken)show().catch(()=>logout());
-</script>
-</body>
-</html>
+
+async function login() {
+  showMsg();
+  try {
+    const d = await api('/api/admin/login', 'POST', { password: $('pw').value });
+    adminToken = d.token;
+    sessionStorage.setItem('adminToken', adminToken);
+    $('pw').value = '';
+    show();
+  } catch (e) {
+    showMsg(e.message, true);
+  }
+}
+
+async function show() {
+  $('login').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  $('btnLogout').classList.remove('hidden');
+
+  const { status } = await api('/api/status');
+  const names = {
+    setup: '🟡 เตรียมการ (Setup)',
+    open: '🟢 กำลังเปิดลงคะแนน (Open)',
+    closed: '🔴 ปิดการเลือกตั้งแล้ว (Closed)'
+  };
+  
+  const statusEl = $('status');
+  statusEl.textContent = names[status] || status;
+  statusEl.className = 'badge badge-' + status;
+
+  $('btnOpen').disabled = status !== 'setup';
+  $('btnClose').disabled = status !== 'open';
+  $('addbox').classList.toggle('hidden', status !== 'setup');
+
