@@ -3,104 +3,396 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secure E-Voting MVP</title>
+<title>Secure E-Voting - ระบบเลือกตั้งออนไลน์</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#222}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:700px){.grid{grid-template-columns:1fr}}
-  .card{border:1px solid #ddd;border-radius:10px;padding:16px}
-  input,button{font-size:16px;padding:8px 12px;margin:4px 0}
-  button{cursor:pointer;border-radius:6px;border:1px solid #888;background:#f4f4f4}
-  .cand{display:block;width:100%;text-align:left;margin:6px 0}
-  .bar{background:#e8eefc;border-radius:4px;height:22px;margin:2px 0 10px}
-  .bar>div{background:#3b6ef5;height:100%;border-radius:4px;transition:width .4s;min-width:2px}
-  .ok{color:#0a7a2f}.bad{color:#c00}.hidden{display:none}
-  .warn{background:#fee;border:1px solid #c00;padding:8px;border-radius:6px}
-  pre{background:#f6f6f6;padding:8px;overflow:auto;font-size:12px}
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --success: #10b981;
+    --success-bg: #d1fae5;
+    --danger: #ef4444;
+    --danger-bg: #fee2e2;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 16px 48px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Status Banner */
+  .status-badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .status-open { background: var(--success-bg); color: #047857; }
+  .status-setup { background: var(--warning-bg); color: #b45309; }
+  .status-closed { background: var(--danger-bg); color: #b91c1c; }
+
+  .banner-alert {
+    background: var(--warning-bg);
+    border: 1px solid #fde68a;
+    color: #92400e;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Stepper */
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-size: 0.8rem;
+  }
+  .step {
+    flex: 1;
+    text-align: center;
+    padding: 6px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-weight: 500;
+  }
+  .step.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: #bfdbfe;
+    font-weight: 600;
+  }
+  .step.done {
+    background: var(--success-bg);
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+
+  /* Inputs & Buttons */
+  .input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  input {
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    width: 100%;
+    transition: all 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #059669; }
+
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+
+  /* Candidate Voting Cards */
+  .cand-btn {
+    width: 100%;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  .cand-btn:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  .cand-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    font-size: 1rem;
+  }
+
+  .cand-num {
+    background: var(--primary);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+
+  .vote-tag {
+    font-size: 0.8rem;
+    color: var(--primary);
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #bfdbfe;
+  }
+
+  /* Receipt Box */
+  .receipt-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .receipt-code {
+    display: block;
+    background: #fff;
+    border: 1px dashed #4ade80;
+    padding: 10px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 1.05rem;
+    color: #166534;
+    margin: 12px 0;
+    word-break: break-all;
+  }
+
+  /* Real-time Results */
+  .result-item {
+    margin-bottom: 16px;
+  }
+
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .result-stats {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .bar {
+    background: #e2e8f0;
+    border-radius: 999px;
+    height: 12px;
+    overflow: hidden;
+  }
+
+  .bar > div {
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease;
+    min-width: 4px;
+  }
+
+  .total-box {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .warn {
+    background: var(--danger-bg);
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+
+  pre {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 16px;
+    border-radius: 12px;
+    overflow: auto;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .ok { color: var(--success); }
+  .bad { color: var(--danger); font-size: 0.9rem; margin-top: 8px; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
-<h1>🗳️ ระบบเลือกตั้งออนไลน์ (Secure E-Voting MVP)</h1>
-<div id="banner" class="warn hidden" style="margin-bottom:12px"></div>
-<div class="grid">
-  <div class="card">
-    <h2>ลงคะแนน</h2>
-    <div id="s1">
-      <input id="sid" placeholder="รหัสนักศึกษา เช่น S001">
-      <button onclick="reqOtp()">ขอ OTP</button>
-      <div id="otpbox" class="hidden">
-        <input id="otp" placeholder="OTP 6 หลัก" maxlength="6">
-        <button onclick="verifyOtp()">ยืนยัน</button>
+
+<div class="container">
+  <header>
+    <h1>🗳️ ระบบเลือกตั้งออนไลน์ <span style="font-weight:400;color:var(--muted);font-size:1rem">| Secure E-Voting</span></h1>
+    <span id="statusBadge" class="status-badge">กำลังโหลดสถานะ...</span>
+  </header>
+
+  <div id="banner" class="banner-alert hidden"></div>
+
+  <div class="grid">
+    <!-- กล่องลงคะแนน -->
+    <div class="card">
+      <h2>ลงคะแนนเสียง</h2>
+
+      <div class="steps">
+        <div id="st1" class="step active">1. ยืนยันตัวตน</div>
+        <div id="st2" class="step">2. เลือกผู้สมัคร</div>
+        <div id="st3" class="step">3. เสร็จสิ้น</div>
       </div>
+
+      <!-- ขั้นตอนที่ 1: ขอ OTP -->
+      <div id="s1">
+        <label style="font-size:0.9rem;color:var(--muted);display:block;margin-bottom:6px;">กรอกรหัสนักศึกษาเพื่อรับรหัส OTP</label>
+        <div class="input-group">
+          <input id="sid" placeholder="รหัสนักศึกษา เช่น S001" onkeydown="if(event.key==='Enter')reqOtp()">
+          <button class="btn-primary" onclick="reqOtp()">ขอ OTP</button>
+        </div>
+
+        <div id="otpbox" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px dashed var(--border);">
+          <label style="font-size:0.9rem;color:var(--muted);display:block;margin-bottom:6px;">กรอกรหัส OTP 6 หลัก</label>
+          <div class="input-group">
+            <input id="otp" placeholder="OTP 6 หลัก" maxlength="6" onkeydown="if(event.key==='Enter')verifyOtp()">
+            <button class="btn-success" onclick="verifyOtp()">ยืนยัน OTP</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ขั้นตอนที่ 2: เลือกผู้สมัคร -->
+      <div id="s2" class="hidden">
+        <p style="font-size:0.9rem;color:var(--muted);margin-top:0;">เลือกผู้สมัครที่คุณต้องการ (กดยืนยันแล้วไม่สามารถแก้ไขได้)</p>
+        <div id="cands"></div>
+      </div>
+
+      <!-- ขั้นตอนที่ 3: ใบเสร็จ -->
+      <div id="s3" class="hidden">
+        <div class="receipt-box">
+          <div style="font-size:2rem;margin-bottom:4px;">✅</div>
+          <h3 class="ok" style="margin:0;">บันทึกคะแนนของคุณเรียบร้อยแล้ว</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin:8px 0 4px;">รหัสอ้างอิงการลงคะแนน (Receipt)</p>
+          <b id="receipt" class="receipt-code"></b>
+          <button class="btn-outline" style="font-size:0.85rem;padding:6px 12px;" onclick="copyReceipt()">📋 คัดลอกรหัสอ้างอิง</button>
+          <p style="font-size:0.8rem;color:var(--muted);margin:12px 0 0;">ใบเสร็จนี้ใช้ยืนยันว่าบัตรถูกนับเข้าสู่ระบบเท่านั้น โดยไม่ระบุว่าคุณเลือกผู้สมัครหมายเลขใด</p>
+        </div>
+      </div>
+
+      <p id="msg" class="bad"></p>
     </div>
-    <div id="s2" class="hidden"><p>เลือกผู้สมัคร (กดแล้วไม่สามารถแก้ไขได้)</p><div id="cands"></div></div>
-    <div id="s3" class="hidden">
-      <h3 class="ok">✔ บันทึกคะแนนของคุณแล้ว</h3>
-      <p>รหัสอ้างอิง (Receipt): <b id="receipt"></b></p>
-      <small>ใบเสร็จนี้ยืนยันว่าบัตรถูกนับเท่านั้น และไม่ระบุว่าคุณเลือกใคร</small>
-    </div>
-    <p id="msg" class="bad"></p>
-  </div>
-  <div class="card">
-    <h2>ผลคะแนน (Real-time)</h2>
-    <div id="warn" class="warn hidden"></div>
-    <div id="results"></div>
-    <small id="total"></small>
-  </div>
-</div>
-<div class="card" style="margin-top:16px">
-  <h2>ตรวจสอบความโปร่งใส (Audit)</h2>
-  <button onclick="audit()">ตรวจสอบความถูกต้อง (Verify Integrity)</button>
-  <div id="audit"></div>
-</div>
-<script>
-let token=null;
-const $=id=>document.getElementById(id);
-const msg=t=>$('msg').textContent=t||'';
-async function api(url,body,auth){
-  const r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:body?JSON.stringify(body):undefined});
-  const d=await r.json(); if(!r.ok) throw new Error(d.error||'error'); return d;
-}
-async function reqOtp(){ msg();
-  try{const d=await api('/api/auth/request-otp',{student_id:$('sid').value.trim()});
-    $('otpbox').classList.remove('hidden');
-    if(d.demo_otp) $('otp').value=d.demo_otp; // โหมดเดโม: เติมให้อัตโนมัติ
-    msg('');}catch(e){msg(e.message)}}
-async function verifyOtp(){ msg();
-  try{const d=await api('/api/auth/verify-otp',{student_id:$('sid').value.trim(),otp:$('otp').value.trim()});
-    token=d.token; $('s1').classList.add('hidden'); $('s2').classList.remove('hidden'); loadCands();}catch(e){msg(e.message)}}
-async function loadCands(){
-  const cs=await api('/api/candidates'); $('cands').innerHTML='';
-  cs.forEach(c=>{const b=document.createElement('button');b.className='cand';b.textContent=c.number+'. '+c.name;
-    b.onclick=()=>vote(c.id,c.number);$('cands').appendChild(b);});}
-async function vote(id,n){
-  if(!confirm('ยืนยันลงคะแนนให้หมายเลข '+n+' ?')) return;
-  try{const d=await api('/api/vote',{candidate_id:id},token); token=null;
-    $('s2').classList.add('hidden'); $('s3').classList.remove('hidden'); $('receipt').textContent=d.receipt;}
-  catch(e){msg(e.message)}}
-function render(d){
-  const m={setup:'การเลือกตั้งยังไม่เปิด',closed:'การเลือกตั้งปิดแล้ว'};
-  $('banner').classList.toggle('hidden',d.status==='open'); $('banner').textContent=m[d.status]||'';
-  $('results').innerHTML='';
-  const max=Math.max(1,...d.candidates.map(c=>c.votes));
-  d.candidates.forEach(c=>{const w=document.createElement('div');
-    const t=document.createElement('div');t.textContent=c.number+'. '+c.name+' — '+c.votes+' คะแนน';
-    const bar=document.createElement('div');bar.className='bar';const f=document.createElement('div');f.style.width=(c.votes/max*100)+'%';bar.appendChild(f);
-    w.append(t,bar);$('results').appendChild(w);});
-  $('total').textContent='ใช้สิทธิ์แล้ว '+d.total+' / '+d.eligible+' คน';
-  $('warn').classList.toggle('hidden',d.integrity_ok); $('warn').textContent=d.warning||'';
-}
-new EventSource('/api/results/stream').onmessage=e=>render(JSON.parse(e.data));
-async function audit(){
-  const d=await api('/api/audit/verify'); const el=$('audit'); el.innerHTML='';
-  const h=document.createElement('h3');h.className=d.ok?'ok':'bad';
-  h.textContent=d.ok?'✔ ข้อมูลสมบูรณ์ ไม่พบการแก้ไข':'✘ ตรวจพบความผิดปกติ!';el.appendChild(h);
-  const p=document.createElement('pre');
-  p.textContent='Hash chain: '+(d.chain.ok?'ปกติ':'ผิดปกติ')+' ('+d.chain.total+' แถว)\nHead hash: '+d.chain.head+
-    '\nรายชื่อผู้สมัคร: '+(d.candidates.ok?'ปกติ':'ผิดปกติ (ถูกแก้ไข)')+'\nReconciliation: has_voted='+d.reconciliation.voted+' | แถวใน Votes='+d.reconciliation.vote_rows+' -> '+(d.reconciliation.ok?'ตรงกัน':'ไม่ตรงกัน')+
-    (d.chain.errors.length?'\n\nรายละเอียด:\n'+d.chain.errors.map(x=>'- vote #'+x.vote_id+': '+x.problem).join('\n'):'');
-  el.appendChild(p);
-}
-</script>
-</body>
-</html>
+
+    <!-- กล่องผลคะแนน Real-time -->
+    <div class="card">
+      <h2>
+        <span>ผลคะแนนแบบ Real-time</span>
+        <span style="font-size:0.8rem;color:var(--success);font-weight:500;">● Live</span>
+      </h2>
+      <div id="warn" class="warn hidden"></div>
+      <div id="results"></div>
+      <div class="total-box">
